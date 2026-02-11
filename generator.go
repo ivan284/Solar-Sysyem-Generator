@@ -8,40 +8,77 @@ import (
 func GenerateStarSystem() StarSystem {
 	system := StarSystem{}
 	
-	// Step 15: Number of Stars
-	system.NumStars = GenerateNumberOfStars(false) // false = not in open cluster
+	// Configuration options
+	var inOpenCluster bool
+	var hasGardenWorld bool
 	
-	fmt.Printf("Generating %d-star system...\n", system.NumStars)
+	fmt.Println("=== System Configuration ===")
+	
+	// Open cluster only asked in manual mode
+	if manualMode {
+		inOpenCluster = GetYesNoInput("Is this system in an open cluster?")
+	} else {
+		inOpenCluster = false
+	}
+	
+	// Garden world always asked
+	hasGardenWorld = GetYesNoInput("Does this system have a pre-existing Garden world?")
+	fmt.Println()
+	
+	// Step 15: Number of Stars
+	fmt.Println("=== Step 15: Number of Stars ===")
+	if inOpenCluster {
+		fmt.Println("  System is in an open cluster (+3 to roll)")
+	}
+	system.NumStars = GenerateNumberOfStars(inOpenCluster)
+	
+	fmt.Printf("\nGenerating %d-star system...\n\n", system.NumStars)
 	
 	// Step 16: Star Masses
-	// For simplicity, assume no pre-existing Garden world
-	hasGardenWorld := false
+	fmt.Println("=== Step 16: Star Masses ===")
+	if hasGardenWorld && !manualMode {
+		fmt.Println("  Garden world - using special mass generation")
+	}
 	primaryMass := GeneratePrimaryMass(hasGardenWorld)
+	fmt.Printf("Primary star mass: %.2f solar masses\n\n", primaryMass)
 	
 	// Step 17: Star System Age
+	fmt.Println("=== Step 17: Star System Age ===")
+	if hasGardenWorld && !manualMode {
+		fmt.Println("  Garden world - using 2d+2 for population")
+	}
 	age, pop := GenerateStarSystemAge(hasGardenWorld)
 	system.Age = age
 	
-	fmt.Printf("System age: %.2f billion years (%s)\n", age, PopulationName(pop))
+	fmt.Printf("System age: %.2f billion years (%s)\n\n", age, PopulationName(pop))
 	
 	// Step 18: Stellar Characteristics
+	fmt.Println("=== Step 18: Stellar Characteristics ===")
 	system.Stars = make([]Star, system.NumStars)
 	
 	// Primary star
 	system.Stars[0] = GenerateStarDetails("A", primaryMass, age)
+	fmt.Printf("Star A: %s (%.2f M☉, %.3f L☉)\n", system.Stars[0].SpectralType, primaryMass, system.Stars[0].Luminosity)
 	
 	// Companion stars
 	for i := 1; i < system.NumStars; i++ {
 		name := string(rune('A' + i))
 		companionMass := GenerateCompanionMass(primaryMass)
 		system.Stars[i] = GenerateStarDetails(name, companionMass, age)
+		fmt.Printf("Star %s: %s (%.2f M☉, %.3f L☉)\n", name, system.Stars[i].SpectralType, companionMass, system.Stars[i].Luminosity)
 	}
+	fmt.Println()
 	
 	// Step 19: Companion Star Orbits
 	if system.NumStars > 1 {
+		fmt.Println("=== Step 19: Companion Star Orbits ===")
+		if hasGardenWorld && !manualMode {
+			fmt.Println("  Garden world - orbital separation modifier +4")
+		}
 		system.CompanionOrbits = make([]CompanionOrbit, 0)
 		
 		for i := 1; i < system.NumStars; i++ {
+			fmt.Printf("\nGenerating orbit for Star %s:\n", system.Stars[i].Name)
 			isSecondCompanion := (i == 2)
 			orbit := GenerateCompanionOrbit(system.Stars[i].Name, hasGardenWorld, isSecondCompanion)
 			
@@ -59,6 +96,7 @@ func GenerateStarSystem() StarSystem {
 				fmt.Printf("  Note: Star %s could have its own sub-companion (not yet implemented)\n", orbit.CompanionName)
 			}
 		}
+		fmt.Println()
 	}
 	
 	// Calculate orbital zones for each star
@@ -77,10 +115,14 @@ func GenerateStarSystem() StarSystem {
 
 // GenerateNumberOfStars determines how many stars are in the system
 func GenerateNumberOfStars(inOpenCluster bool) int {
-	roll := Roll3d()
+	modifier := 0
+	reason := ""
 	if inOpenCluster {
-		roll += 3
+		modifier = 3
+		reason = "open cluster"
 	}
+	
+	roll := Roll3dWithModifier(modifier, reason)
 	
 	switch {
 	case roll >= 3 && roll <= 10:

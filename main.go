@@ -22,6 +22,7 @@ func main() {
 	if manual {
 		fmt.Println("\n--- Manual Mode ---")
 		fmt.Println("You will be prompted to enter dice roll results.")
+		fmt.Println("The program will apply all modifiers automatically.")
 		fmt.Println()
 	} else {
 		fmt.Println("\n--- Random Mode ---")

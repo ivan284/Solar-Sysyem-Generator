@@ -58,23 +58,42 @@ When you run the generator, you'll be prompted to choose a mode:
 - Perfect for rolling physical dice alongside the program
 - Great for following along with the GURPS Space book
 
-Example manual mode session:
-```
-=== Step 19: Companion Star Orbits ===
+### System Configuration
 
-Generating orbit for Star B:
-  (Modifier: +4 for Garden world)
+**In Manual Mode:**
+You'll be prompted to configure:
+- **Is this system in an open cluster?** (affects star multiplicity)
+- **Does this system have a pre-existing Garden world?** (affects star mass, age, and orbits)
+
+**In Random Mode:**
+You'll be asked:
+- **Does this system have a pre-existing Garden world?** (always asked)
+- Open cluster is automatically set to "no" for simplicity
+
+The configuration affects:
+- **Open cluster**: +3 modifier to number of stars (more multi-star systems)
+- **Garden world**: Biases toward sun-like primary stars, older systems (+2 age), wider companion orbits (+4)
+
+Example Manual mode:
+```
+=== System Configuration ===
+Is this system in an open cluster? (y/n): y
+Does this system have a pre-existing Garden world? (y/n): n
+
+=== Step 15: Number of Stars ===
+  System is in an open cluster (+3 to roll)
 Enter raw 3d roll (3-18): 11
-  11 +4 = 15
-
-Enter raw 2d roll (2-12): 7
-
-  (Modifier: -2 for Moderate separation)
-Enter raw 3d roll (3-18): 10
-  10 -2 = 8
+  11 +3 = 14
 ```
 
-The program handles all the modifiers from the GURPS rules - you just enter what you rolled!
+Example Random mode:
+```
+=== System Configuration ===
+Does this system have a pre-existing Garden world? (y/n): n
+
+=== Step 15: Number of Stars ===
+  [Rolled 3d: 12]
+```
 
 ## Example Output
 
