@@ -1,0 +1,172 @@
+package main
+
+import (
+	"fmt"
+)
+
+// GenerateStarSystem generates a complete star system
+func GenerateStarSystem() StarSystem {
+	system := StarSystem{}
+	
+	// Step 15: Number of Stars
+	system.NumStars = GenerateNumberOfStars(false) // false = not in open cluster
+	
+	fmt.Printf("Generating %d-star system...\n", system.NumStars)
+	
+	// Step 16: Star Masses
+	// For simplicity, assume no pre-existing Garden world
+	hasGardenWorld := false
+	primaryMass := GeneratePrimaryMass(hasGardenWorld)
+	
+	// Step 17: Star System Age
+	age, pop := GenerateStarSystemAge(hasGardenWorld)
+	system.Age = age
+	
+	fmt.Printf("System age: %.2f billion years (%s)\n", age, PopulationName(pop))
+	
+	// Step 18: Stellar Characteristics
+	system.Stars = make([]Star, system.NumStars)
+	
+	// Primary star
+	system.Stars[0] = GenerateStarDetails("A", primaryMass, age)
+	
+	// Companion stars
+	for i := 1; i < system.NumStars; i++ {
+		name := string(rune('A' + i))
+		companionMass := GenerateCompanionMass(primaryMass)
+		system.Stars[i] = GenerateStarDetails(name, companionMass, age)
+	}
+	
+	// Step 19: Companion Star Orbits
+	if system.NumStars > 1 {
+		system.CompanionOrbits = make([]CompanionOrbit, 0)
+		
+		for i := 1; i < system.NumStars; i++ {
+			isSecondCompanion := (i == 2)
+			orbit := GenerateCompanionOrbit(system.Stars[i].Name, hasGardenWorld, isSecondCompanion)
+			
+			// Calculate orbital period
+			orbit.OrbitalPeriod = CalculateOrbitalPeriod(
+				orbit.AverageRadius,
+				system.Stars[0].Mass,
+				system.Stars[i].Mass,
+			)
+			
+			system.CompanionOrbits = append(system.CompanionOrbits, orbit)
+			
+			// Check for sub-companions on distant companions
+			if CheckDistantCompanion(orbit.Separation) {
+				fmt.Printf("  Note: Star %s could have its own sub-companion (not yet implemented)\n", orbit.CompanionName)
+			}
+		}
+	}
+	
+	// Calculate orbital zones for each star
+	system.OrbitalZones = make(map[string]OrbitalZones)
+	for i, star := range system.Stars {
+		var closestOrbit *CompanionOrbit
+		if i < len(system.CompanionOrbits) {
+			closestOrbit = &system.CompanionOrbits[i]
+		}
+		zones := CalculateOrbitalZones(star, closestOrbit)
+		system.OrbitalZones[star.Name] = zones
+	}
+	
+	return system
+}
+
+// GenerateNumberOfStars determines how many stars are in the system
+func GenerateNumberOfStars(inOpenCluster bool) int {
+	roll := Roll3d()
+	if inOpenCluster {
+		roll += 3
+	}
+	
+	switch {
+	case roll >= 3 && roll <= 10:
+		return 1
+	case roll >= 11 && roll <= 15:
+		return 2
+	default:
+		return 3
+	}
+}
+
+// GenerateStarDetails creates a complete Star with all characteristics
+func GenerateStarDetails(name string, mass float64, systemAge float64) Star {
+	// Get base stellar characteristics
+	data := GetStellarCharacteristics(mass)
+	
+	// Determine current evolutionary stage and luminosity
+	stage, luminosity, isMainSeq := CalculateCurrentEvolution(data, systemAge)
+	
+	star := Star{
+		Name:              name,
+		Mass:              mass,
+		SpectralType:      data.Type,
+		Temperature:       data.Temperature,
+		Luminosity:        luminosity,
+		LMin:              data.LMin,
+		IsMainSequence:    isMainSeq,
+		EvolutionaryStage: stage,
+	}
+	
+	return star
+}
+
+// PrintStarSystem displays the star system details
+func PrintStarSystem(system StarSystem) {
+	fmt.Println("\n=== Star System Generated ===")
+	fmt.Printf("Age: %.2f billion years\n", system.Age)
+	fmt.Printf("Number of Stars: %d\n\n", system.NumStars)
+	
+	for _, star := range system.Stars {
+		fmt.Printf("--- Star %s ---\n", star.Name)
+		fmt.Printf("  Mass: %.2f solar masses\n", star.Mass)
+		fmt.Printf("  Spectral Type: %s V\n", star.SpectralType)
+		fmt.Printf("  Temperature: %d K\n", star.Temperature)
+		fmt.Printf("  Luminosity: %.3f solar luminosities\n", star.Luminosity)
+		fmt.Printf("  Evolutionary Stage: %s\n", star.EvolutionaryStage)
+		
+		if !star.IsMainSequence {
+			fmt.Printf("  ⚠ This star has evolved beyond the main sequence!\n")
+		}
+		
+		// Display orbital zones
+		if zones, ok := system.OrbitalZones[star.Name]; ok {
+			fmt.Printf("\n  Orbital Zones:\n")
+			fmt.Printf("    Inner Limit: %.3f AU\n", zones.InnerLimitRadius)
+			fmt.Printf("    Outer Limit: %.2f AU\n", zones.OuterLimitRadius)
+			fmt.Printf("    Snow Line: %.2f AU\n", zones.SnowLine)
+			
+			if zones.ForbiddenZoneInner > 0 {
+				fmt.Printf("    Forbidden Zone: %.2f - %.2f AU\n", 
+					zones.ForbiddenZoneInner, zones.ForbiddenZoneOuter)
+				
+				// Check if forbidden zone affects planet formation
+				if zones.ForbiddenZoneInner < zones.OuterLimitRadius {
+					fmt.Printf("    ⚠ Companion star limits planetary formation!\n")
+				} else {
+					fmt.Printf("    ✓ Companion has no effect on planetary formation\n")
+				}
+			}
+		}
+		
+		fmt.Println()
+	}
+	
+	// Display companion orbits
+	if len(system.CompanionOrbits) > 0 {
+		fmt.Println("=== Companion Star Orbits ===")
+		for _, orbit := range system.CompanionOrbits {
+			fmt.Printf("\nStar %s orbit around Star A:\n", orbit.CompanionName)
+			fmt.Printf("  Separation: %s\n", orbit.Separation)
+			fmt.Printf("  Average Radius: %.2f AU\n", orbit.AverageRadius)
+			fmt.Printf("  Eccentricity: %.2f\n", orbit.Eccentricity)
+			fmt.Printf("  Minimum Separation: %.2f AU\n", orbit.MinSeparation)
+			fmt.Printf("  Maximum Separation: %.2f AU\n", orbit.MaxSeparation)
+			fmt.Printf("  Orbital Period: %.1f years\n", orbit.OrbitalPeriod)
+		}
+		fmt.Println()
+	}
+}
