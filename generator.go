@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 )
 
 // GenerateStarSystem generates a complete star system
@@ -110,6 +111,18 @@ func GenerateStarSystem() StarSystem {
 		system.OrbitalZones[star.Name] = zones
 	}
 	
+	// Steps 20-22: Generate planetary systems
+	fmt.Println("\n" + strings.Repeat("=", 50))
+	fmt.Println("PLANETARY SYSTEM GENERATION")
+	fmt.Println(strings.Repeat("=", 50))
+	
+	system.PlanetarySystems = make(map[string]StarPlanetarySystem)
+	for _, star := range system.Stars {
+		zones := system.OrbitalZones[star.Name]
+		planetarySystem := GeneratePlanetarySystem(star, zones)
+		system.PlanetarySystems[star.Name] = planetarySystem
+	}
+	
 	return system
 }
 
@@ -210,5 +223,64 @@ func PrintStarSystem(system StarSystem) {
 			fmt.Printf("  Orbital Period: %.1f years\n", orbit.OrbitalPeriod)
 		}
 		fmt.Println()
+	}
+	
+	// Display planetary systems
+	fmt.Println("\n=== Planetary Systems ===")
+	for _, star := range system.Stars {
+		if planetSys, ok := system.PlanetarySystems[star.Name]; ok {
+			fmt.Printf("\nStar %s Planetary System:\n", star.Name)
+			fmt.Printf("  Gas Giant Arrangement: %s\n", planetSys.GasGiantArrangement)
+			if planetSys.FirstGasGiantRadius > 0 {
+				fmt.Printf("  First Gas Giant at: %.3f AU\n", planetSys.FirstGasGiantRadius)
+			}
+			fmt.Printf("  Total Orbits: %d\n", len(planetSys.Orbits))
+			
+			// Count world types
+			gasGiants := 0
+			terrestrials := 0
+			asteroidBelts := 0
+			empty := 0
+			
+			for _, orbit := range planetSys.Orbits {
+				switch orbit.Contents {
+				case "Gas Giant":
+					gasGiants++
+				case "Terrestrial":
+					terrestrials++
+				case "Asteroid Belt":
+					asteroidBelts++
+				case "Empty":
+					empty++
+				}
+			}
+			
+			fmt.Printf("  Composition: %d gas giants, %d terrestrial planets, %d asteroid belts, %d empty orbits\n",
+				gasGiants, terrestrials, asteroidBelts, empty)
+			
+			fmt.Println("\n  Orbital Structure:")
+			// Sort orbits by radius for display
+			sortedOrbits := make([]PlanetaryOrbit, len(planetSys.Orbits))
+			copy(sortedOrbits, planetSys.Orbits)
+			
+			// Simple bubble sort by radius
+			for i := 0; i < len(sortedOrbits); i++ {
+				for j := i + 1; j < len(sortedOrbits); j++ {
+					if sortedOrbits[i].Radius > sortedOrbits[j].Radius {
+						sortedOrbits[i], sortedOrbits[j] = sortedOrbits[j], sortedOrbits[i]
+					}
+				}
+			}
+			
+			for idx, orbit := range sortedOrbits {
+				description := orbit.Contents
+				if orbit.Contents == "Gas Giant" {
+					description = fmt.Sprintf("%s Gas Giant", orbit.GasGiantSize)
+				} else if orbit.Contents == "Terrestrial" {
+					description = fmt.Sprintf("%s Terrestrial", orbit.WorldSize)
+				}
+				fmt.Printf("    %2d. %.3f AU - %s\n", idx+1, orbit.Radius, description)
+			}
+		}
 	}
 }

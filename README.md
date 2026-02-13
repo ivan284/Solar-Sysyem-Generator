@@ -12,8 +12,16 @@ This prototype currently implements:
 - **Step 17**: Star System Age (with population types)
 - **Step 18**: Stellar Characteristics (spectral type, temperature, luminosity)
 - **Step 19**: Companion Star Orbits (separation, eccentricity, orbital periods)
+- **Step 20**: Orbital Zones (inner/outer limits, snow line, forbidden zones)
+- **Step 21**: Gas Giant Placement (4 arrangement types)
+- **Step 22**: Planetary Orbit Generation (logarithmic spacing, ratio-based)
+- **Step 23**: World Placement (gas giants, terrestrial planets, asteroid belts)
+  - Gas giant sizing (Small, Medium, Large)
+  - Terrestrial planet sizing (Tiny, Small, Standard, Large)
+  - Asteroid belt placement
+  - Empty orbit determination
 - Evolutionary stage determination (Main Sequence, Subgiant, Giant, White Dwarf)
-- Orbital zones calculation (inner/outer limits, snow line, forbidden zones)
+- Complete planetary system generation
 - Clear step-by-step output showing generation progress
 
 ## Installation
@@ -154,6 +162,7 @@ Star B orbit around Star A:
 - `star_age.go` - Age generation (Step 17)
 - `stellar_evolution.go` - Stellar characteristics tables (Step 18)
 - `companion_orbits.go` - Companion orbit mechanics (Step 19)
+- `planetary_orbits.go` - Planetary orbit generation (Steps 20-22)
 - `generator.go` - Main generation logic
 - `generator_test.go` - Unit tests
 
@@ -162,22 +171,22 @@ Star B orbit around Star A:
 The following features from GURPS Space could be added:
 
 - Step 19b: Sub-companion generation for distant companions
-- Step 20-22: Orbital Structure
-  - Placing gas giants
-  - Generating orbital slots
-  - Determining number of planets
-- Step 23-25: World Basics
-  - World size and type (terrestrial, gas giant, asteroid belt, etc.)
-  - Atmospheric composition
-  - Blackbody temperature
-- Step 26-27: Hydrosphere & Climate
-  - Water coverage
-  - Temperature zones
-  - Habitability assessment
-- Step 28+: Life & Civilization
-  - Biosphere and native life forms
+- Step 24-25: Detailed World Properties
+  - World subtypes (Ice, Rock, Hadean, Ammonia, Garden, Ocean, Greenhouse, Chthonian)
+  - Atmospheric composition and pressure
+  - Blackbody temperature and climate zones
+  - Hydrosphere percentage
+  - Axial tilt and day length
+- Step 26-27: Advanced World Details
+  - Volcanism and tectonic activity
+  - Resource value rating
+  - Habitability rating
+  - Native life and biosphere
+- Step 28+: Civilization Details
   - Population and society type
   - Tech level and control rating
+  - Spaceports and installations
+  - World tags and features
 
 ## GURPS Space Rules
 

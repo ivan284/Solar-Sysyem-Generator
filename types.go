@@ -2,11 +2,12 @@ package main
 
 // StarSystem represents a complete solar system
 type StarSystem struct {
-	NumStars        int
-	Age             float64 // in billions of years
-	Stars           []Star
-	CompanionOrbits []CompanionOrbit // Orbits of companion stars
-	OrbitalZones    map[string]OrbitalZones // Orbital zones for each star (keyed by star name)
+	NumStars         int
+	Age              float64 // in billions of years
+	Stars            []Star
+	CompanionOrbits  []CompanionOrbit                // Orbits of companion stars
+	OrbitalZones     map[string]OrbitalZones         // Orbital zones for each star (keyed by star name)
+	PlanetarySystems map[string]StarPlanetarySystem // Planetary systems for each star (keyed by star name)
 }
 
 // Star represents a single star with its characteristics
