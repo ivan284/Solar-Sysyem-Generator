@@ -119,7 +119,7 @@ func GenerateStarSystem() StarSystem {
 	system.PlanetarySystems = make(map[string]StarPlanetarySystem)
 	for _, star := range system.Stars {
 		zones := system.OrbitalZones[star.Name]
-		planetarySystem := GeneratePlanetarySystem(star, zones)
+		planetarySystem := GeneratePlanetarySystem(star, zones, system.Age)
 		system.PlanetarySystems[star.Name] = planetarySystem
 	}
 	
@@ -276,8 +276,26 @@ func PrintStarSystem(system StarSystem) {
 				description := orbit.Contents
 				if orbit.Contents == "Gas Giant" {
 					description = fmt.Sprintf("%s Gas Giant", orbit.GasGiantSize)
+					if orbit.Details != nil {
+						description += fmt.Sprintf(" (%d major moons, %d moonlets)", 
+							orbit.Details.NumMajorMoons, orbit.Details.NumMoonlets)
+					}
 				} else if orbit.Contents == "Terrestrial" {
-					description = fmt.Sprintf("%s Terrestrial", orbit.WorldSize)
+					if orbit.Details != nil {
+						description = fmt.Sprintf("%s %s", orbit.WorldSize, orbit.Details.WorldType)
+						description += fmt.Sprintf(" [%dK, %s atm", 
+							orbit.Details.BlackbodyTemp, orbit.Details.Atmosphere)
+						if orbit.Details.Hydrographics > 0 {
+							description += fmt.Sprintf(", %d%% water", orbit.Details.Hydrographics)
+						}
+						if orbit.Details.NumMajorMoons > 0 || orbit.Details.NumMoonlets > 0 {
+							description += fmt.Sprintf(", %d moons", 
+								orbit.Details.NumMajorMoons+orbit.Details.NumMoonlets)
+						}
+						description += "]"
+					} else {
+						description = fmt.Sprintf("%s Terrestrial", orbit.WorldSize)
+					}
 				}
 				fmt.Printf("    %2d. %.3f AU - %s\n", idx+1, orbit.Radius, description)
 			}

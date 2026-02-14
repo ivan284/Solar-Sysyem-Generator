@@ -41,6 +41,7 @@ type PlanetaryOrbit struct {
 	Contents       string  // "Empty", "Gas Giant", "Terrestrial", "Asteroid Belt"
 	WorldSize      WorldSize
 	GasGiantSize   GasGiantSize
+	Details        *WorldDetails // Detailed world properties (Steps 24-27)
 }
 
 // StarPlanetarySystem contains all planetary orbits for a star
@@ -231,7 +232,7 @@ func PlacePlanetaryOrbits(system StarPlanetarySystem, zones OrbitalZones) []Plan
 }
 
 // GeneratePlanetarySystem creates the complete planetary system for a star
-func GeneratePlanetarySystem(star Star, zones OrbitalZones) StarPlanetarySystem {
+func GeneratePlanetarySystem(star Star, zones OrbitalZones, systemAge float64) StarPlanetarySystem {
 	system := StarPlanetarySystem{
 		StarName: star.Name,
 	}
@@ -255,6 +256,12 @@ func GeneratePlanetarySystem(star Star, zones OrbitalZones) StarPlanetarySystem 
 	// Step 23: Place worlds in orbits
 	fmt.Println("\nPlacing Worlds (Step 23):")
 	PlaceWorlds(&system, zones)
+	
+	// Steps 24-27: Generate world details
+	fmt.Println("\nGenerating World Details (Steps 24-27):")
+	for i := range system.Orbits {
+		GenerateWorldDetails(&system.Orbits[i], star.Mass, star.Luminosity, systemAge)
+	}
 	
 	fmt.Printf("  Total orbits: %d\n", len(system.Orbits))
 	

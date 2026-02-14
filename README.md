@@ -4,25 +4,46 @@ A Go program that generates star systems following the rules from **GURPS Space*
 
 ## Current Features
 
-This prototype currently implements:
+This prototype currently implements **Steps 15-27** of the GURPS Space world generation system:
 
-- **Interactive Mode Selection** - Choose between random or manual dice entry
+### Stellar Mechanics (Steps 15-19)
 - **Step 15**: Number of Stars (single, binary, or trinary systems)
 - **Step 16**: Star Masses (primary and companion stars)
 - **Step 17**: Star System Age (with population types)
-- **Step 18**: Stellar Characteristics (spectral type, temperature, luminosity)
+- **Step 18**: Stellar Characteristics (spectral type, temperature, luminosity, evolution)
 - **Step 19**: Companion Star Orbits (separation, eccentricity, orbital periods)
+
+### Planetary System Structure (Steps 20-23)
 - **Step 20**: Orbital Zones (inner/outer limits, snow line, forbidden zones)
-- **Step 21**: Gas Giant Placement (4 arrangement types)
-- **Step 22**: Planetary Orbit Generation (logarithmic spacing, ratio-based)
-- **Step 23**: World Placement (gas giants, terrestrial planets, asteroid belts)
+- **Step 21**: Gas Giant Placement (4 arrangement types: None, Conventional, Eccentric, Epistellar)
+- **Step 22**: Planetary Orbit Generation (logarithmic spacing with 1.4-2.0 ratios)
+- **Step 23**: World Placement
   - Gas giant sizing (Small, Medium, Large)
   - Terrestrial planet sizing (Tiny, Small, Standard, Large)
   - Asteroid belt placement
   - Empty orbit determination
-- Evolutionary stage determination (Main Sequence, Subgiant, Giant, White Dwarf)
-- Complete planetary system generation
-- Clear step-by-step output showing generation progress
+
+### World Details (Steps 24-27)
+- **Step 24**: Moon Systems
+  - Major moons and moonlets for gas giants
+  - Moonlets for terrestrial planets
+- **Step 25**: World Types
+  - 16 world subtypes (Ice, Rock, Hadean, Ammonia, Garden, Ocean, Greenhouse, Chthonian)
+  - Blackbody temperature calculation
+  - Garden world probability based on system age
+- **Step 26**: Atmospheric Composition
+  - 8 atmosphere types (None to Superdense)
+  - Type-appropriate atmospheres
+- **Step 27**: Hydrographic Coverage
+  - Water/ice percentage by world type
+
+### Additional Features
+- **Interactive Mode** - Choose between random or manual dice entry
+- **Garden World Configuration** - Declare pre-existing Garden worlds
+- **Open Cluster Support** - Manual mode option for open cluster systems
+- **Automatic Modifiers** - All GURPS modifiers applied automatically in manual mode
+- **Complete System Output** - Full star system with detailed planetary data
+- **Step-by-step Generation** - Clear progress indicators
 
 ## Installation
 
@@ -162,31 +183,37 @@ Star B orbit around Star A:
 - `star_age.go` - Age generation (Step 17)
 - `stellar_evolution.go` - Stellar characteristics tables (Step 18)
 - `companion_orbits.go` - Companion orbit mechanics (Step 19)
-- `planetary_orbits.go` - Planetary orbit generation (Steps 20-22)
-- `generator.go` - Main generation logic
+- `planetary_orbits.go` - Planetary orbit generation (Steps 20-23)
+- `world_details.go` - World type and property generation (Steps 24-27)
+- `generator.go` - Main generation logic and output
 - `generator_test.go` - Unit tests
 
 ## Future Enhancements
 
-The following features from GURPS Space could be added:
+The following GURPS Space features could be added:
 
-- Step 19b: Sub-companion generation for distant companions
-- Step 24-25: Detailed World Properties
-  - World subtypes (Ice, Rock, Hadean, Ammonia, Garden, Ocean, Greenhouse, Chthonian)
-  - Atmospheric composition and pressure
-  - Blackbody temperature and climate zones
-  - Hydrosphere percentage
-  - Axial tilt and day length
-- Step 26-27: Advanced World Details
-  - Volcanism and tectonic activity
-  - Resource value rating
-  - Habitability rating
-  - Native life and biosphere
-- Step 28+: Civilization Details
-  - Population and society type
-  - Tech level and control rating
-  - Spaceports and installations
+- **Step 19b**: Sub-companion generation for distant companions
+- **Step 24b**: Detailed moon properties (size classes, types, orbits)
+- **Step 28+**: Civilization and Society
+  - Population density and total population
+  - Society type (feudal, corporate, democracy, etc.)
+  - Tech level (TL 0-12+)
+  - Control rating (0-6)
+  - Spaceport classes (I-V)
+  - Special installations (bases, research centers, etc.)
   - World tags and features
+- **Advanced Options**:
+  - Detailed climate zones and seasons
+  - Axial tilt and day length
+  - Volcanic and tectonic activity
+  - Resource value ratings
+  - Native life complexity (if any)
+  - Biosphere type
+  - Habitability assessment
+- **Export Options**:
+  - JSON/YAML export
+  - Markdown report generation
+  - Star map visualization
 
 ## GURPS Space Rules
 
