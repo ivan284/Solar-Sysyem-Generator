@@ -55,7 +55,7 @@ func GetStellarEvolutionTable() []StellarEvolutionData {
 // GetStellarCharacteristics returns characteristics for a given mass, interpolating if needed
 func GetStellarCharacteristics(mass float64) StellarEvolutionData {
 	table := GetStellarEvolutionTable()
-	
+
 	// Find exact match or interpolate
 	for i, entry := range table {
 		if entry.Mass == mass {
@@ -65,7 +65,7 @@ func GetStellarCharacteristics(mass float64) StellarEvolutionData {
 			// Interpolate between this and previous entry
 			prev := table[i-1]
 			ratio := (mass - prev.Mass) / (entry.Mass - prev.Mass)
-			
+
 			return StellarEvolutionData{
 				Mass:        mass,
 				Type:        prev.Type, // Use lower type
@@ -78,7 +78,7 @@ func GetStellarCharacteristics(mass float64) StellarEvolutionData {
 			}
 		}
 	}
-	
+
 	// If mass is higher than table, return last entry
 	return table[len(table)-1]
 }
@@ -92,19 +92,19 @@ func CalculateCurrentEvolution(data StellarEvolutionData, age float64) (string, 
 		currentLuminosity := data.LMin + (data.LMax-data.LMin)*progress
 		return "Main Sequence", currentLuminosity, true
 	}
-	
+
 	// Check if in subgiant phase
 	ageAfterMain := age - data.MSpan
 	if data.SSpan > 0 && ageAfterMain < data.SSpan {
 		return "Subgiant", data.LMax * 1.5, false
 	}
-	
+
 	// Check if in giant phase
 	ageAfterSubgiant := ageAfterMain - data.SSpan
 	if data.GSpan > 0 && ageAfterSubgiant < data.GSpan {
 		return "Giant", data.LMax * 25, false
 	}
-	
+
 	// Star has died - became white dwarf
 	return "White Dwarf", 0.001, false
 }

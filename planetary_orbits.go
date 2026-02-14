@@ -9,10 +9,10 @@ import (
 type GasGiantArrangement string
 
 const (
-	NoGasGiant         GasGiantArrangement = "No Gas Giant"
-	ConventionalGas    GasGiantArrangement = "Conventional Gas Giant"
-	EccentricGas       GasGiantArrangement = "Eccentric Gas Giant"
-	EpistellarGas      GasGiantArrangement = "Epistellar Gas Giant"
+	NoGasGiant      GasGiantArrangement = "No Gas Giant"
+	ConventionalGas GasGiantArrangement = "Conventional Gas Giant"
+	EccentricGas    GasGiantArrangement = "Eccentric Gas Giant"
+	EpistellarGas   GasGiantArrangement = "Epistellar Gas Giant"
 )
 
 // WorldSize represents the size classification of a world
@@ -36,12 +36,12 @@ const (
 
 // PlanetaryOrbit represents a single orbital slot
 type PlanetaryOrbit struct {
-	OrbitNumber    int
-	Radius         float64 // in AU
-	Contents       string  // "Empty", "Gas Giant", "Terrestrial", "Asteroid Belt"
-	WorldSize      WorldSize
-	GasGiantSize   GasGiantSize
-	Details        *WorldDetails // Detailed world properties (Steps 24-27)
+	OrbitNumber  int
+	Radius       float64 // in AU
+	Contents     string  // "Empty", "Gas Giant", "Terrestrial", "Asteroid Belt"
+	WorldSize    WorldSize
+	GasGiantSize GasGiantSize
+	Details      *WorldDetails // Detailed world properties (Steps 24-27)
 }
 
 // StarPlanetarySystem contains all planetary orbits for a star
@@ -55,15 +55,15 @@ type StarPlanetarySystem struct {
 // DetermineGasGiantArrangement rolls for the gas giant arrangement
 func DetermineGasGiantArrangement(zones OrbitalZones) GasGiantArrangement {
 	// If snow line is in forbidden zone, no gas giant
-	if zones.ForbiddenZoneInner > 0 && 
-	   zones.SnowLine >= zones.ForbiddenZoneInner && 
-	   zones.SnowLine <= zones.ForbiddenZoneOuter {
+	if zones.ForbiddenZoneInner > 0 &&
+		zones.SnowLine >= zones.ForbiddenZoneInner &&
+		zones.SnowLine <= zones.ForbiddenZoneOuter {
 		fmt.Println("  Snow line in forbidden zone - No Gas Giant")
 		return NoGasGiant
 	}
-	
+
 	roll := Roll3d()
-	
+
 	switch {
 	case roll <= 10:
 		return NoGasGiant
@@ -81,7 +81,7 @@ func PlaceFirstGasGiant(arrangement GasGiantArrangement, zones OrbitalZones) flo
 	switch arrangement {
 	case NoGasGiant:
 		return 0
-		
+
 	case ConventionalGas:
 		// Outside snow line: (2d-2) * 0.05 + 1, then multiply by snow line
 		roll := Roll2d() - 2
@@ -89,7 +89,7 @@ func PlaceFirstGasGiant(arrangement GasGiantArrangement, zones OrbitalZones) flo
 		radius := zones.SnowLine * multiplier
 		fmt.Printf("  Conventional: %.2f AU (%.2fx snow line)\n", radius, multiplier)
 		return radius
-		
+
 	case EccentricGas:
 		// Between inner limit and snow line: 1d * 0.125, then multiply by snow line
 		roll := Roll1d()
@@ -97,7 +97,7 @@ func PlaceFirstGasGiant(arrangement GasGiantArrangement, zones OrbitalZones) flo
 		radius := zones.SnowLine * multiplier
 		fmt.Printf("  Eccentric: %.2f AU (%.3fx snow line)\n", radius, multiplier)
 		return radius
-		
+
 	case EpistellarGas:
 		// Very close to star: 3d * 0.1, then multiply by inner limit
 		roll := Roll3d()
@@ -106,14 +106,14 @@ func PlaceFirstGasGiant(arrangement GasGiantArrangement, zones OrbitalZones) flo
 		fmt.Printf("  Epistellar: %.4f AU (%.1fx inner limit)\n", radius, multiplier)
 		return radius
 	}
-	
+
 	return 0
 }
 
 // GenerateOrbitalSpacing generates spacing ratios for planetary orbits
 func GenerateOrbitalSpacing() float64 {
 	roll := Roll3d()
-	
+
 	switch {
 	case roll >= 3 && roll <= 4:
 		return 1.4
@@ -135,7 +135,7 @@ func GenerateOrbitalSpacing() float64 {
 // PlacePlanetaryOrbits generates all orbital slots for a star
 func PlacePlanetaryOrbits(system StarPlanetarySystem, zones OrbitalZones) []PlanetaryOrbit {
 	orbits := []PlanetaryOrbit{}
-	
+
 	// Determine starting point
 	var startRadius float64
 	if system.FirstGasGiantRadius > 0 {
@@ -151,7 +151,7 @@ func PlacePlanetaryOrbits(system StarPlanetarySystem, zones OrbitalZones) []Plan
 		if zones.ForbiddenZoneInner > 0 && zones.ForbiddenZoneInner < outermost {
 			outermost = zones.ForbiddenZoneInner
 		}
-		
+
 		roll := Roll1d()
 		divisor := float64(roll)*0.05 + 1.0
 		startRadius = outermost / divisor
@@ -161,9 +161,9 @@ func PlacePlanetaryOrbits(system StarPlanetarySystem, zones OrbitalZones) []Plan
 			Contents:    "Empty",
 		})
 	}
-	
+
 	fmt.Printf("  Starting orbital placement at %.3f AU\n", startRadius)
-	
+
 	// Work inward
 	currentRadius := startRadius
 	nextRadius := currentRadius
@@ -171,63 +171,63 @@ func PlacePlanetaryOrbits(system StarPlanetarySystem, zones OrbitalZones) []Plan
 	for {
 		ratio := GenerateOrbitalSpacing()
 		nextRadius := currentRadius / ratio
-		
+
 		// Check minimum spacing of 0.15 AU
 		if currentRadius-nextRadius < 0.15 {
 			nextRadius = currentRadius - 0.15
 		}
-		
+
 		// Check if we've hit the inner limit
 		if nextRadius < zones.InnerLimitRadius {
 			break
 		}
-		
+
 		// Check forbidden zone
-		if zones.ForbiddenZoneInner > 0 && 
-		   nextRadius >= zones.ForbiddenZoneInner && 
-		   nextRadius <= zones.ForbiddenZoneOuter {
+		if zones.ForbiddenZoneInner > 0 &&
+			nextRadius >= zones.ForbiddenZoneInner &&
+			nextRadius <= zones.ForbiddenZoneOuter {
 			break
 		}
-		
+
 		orbits = append(orbits, PlanetaryOrbit{
 			OrbitNumber: orbitNum,
 			Radius:      nextRadius,
 			Contents:    "Empty",
 		})
-		
+
 		currentRadius = nextRadius
 		orbitNum--
 	}
-	
+
 	// Work outward
 	currentRadius = startRadius
 	orbitNum = 1
 	for {
 		ratio := GenerateOrbitalSpacing()
 		nextRadius = currentRadius * ratio
-		
+
 		// Check if we've hit the outer limit
 		if nextRadius > zones.OuterLimitRadius {
 			break
 		}
-		
+
 		// Check forbidden zone
-		if zones.ForbiddenZoneInner > 0 && 
-		   nextRadius >= zones.ForbiddenZoneInner && 
-		   nextRadius <= zones.ForbiddenZoneOuter {
+		if zones.ForbiddenZoneInner > 0 &&
+			nextRadius >= zones.ForbiddenZoneInner &&
+			nextRadius <= zones.ForbiddenZoneOuter {
 			break
 		}
-		
+
 		orbits = append(orbits, PlanetaryOrbit{
 			OrbitNumber: orbitNum,
 			Radius:      nextRadius,
 			Contents:    "Empty",
 		})
-		
+
 		currentRadius = nextRadius
 		orbitNum++
 	}
-	
+
 	return orbits
 }
 
@@ -236,35 +236,35 @@ func GeneratePlanetarySystem(star Star, zones OrbitalZones, systemAge float64) S
 	system := StarPlanetarySystem{
 		StarName: star.Name,
 	}
-	
+
 	fmt.Printf("\n--- Generating Planetary System for Star %s ---\n", star.Name)
-	
+
 	// Step 21: Determine gas giant arrangement
 	fmt.Println("\nGas Giant Arrangement:")
 	system.GasGiantArrangement = DetermineGasGiantArrangement(zones)
 	fmt.Printf("  Arrangement: %s\n", system.GasGiantArrangement)
-	
+
 	// Place first gas giant
 	if system.GasGiantArrangement != NoGasGiant {
 		system.FirstGasGiantRadius = PlaceFirstGasGiant(system.GasGiantArrangement, zones)
 	}
-	
+
 	// Step 22: Place planetary orbits
 	fmt.Println("\nPlacing Planetary Orbits:")
 	system.Orbits = PlacePlanetaryOrbits(system, zones)
-	
+
 	// Step 23: Place worlds in orbits
 	fmt.Println("\nPlacing Worlds (Step 23):")
 	PlaceWorlds(&system, zones)
-	
+
 	// Steps 24-27: Generate world details
 	fmt.Println("\nGenerating World Details (Steps 24-27):")
 	for i := range system.Orbits {
 		GenerateWorldDetails(&system.Orbits[i], star.Mass, star.Luminosity, systemAge)
 	}
-	
+
 	fmt.Printf("  Total orbits: %d\n", len(system.Orbits))
-	
+
 	return system
 }
 
@@ -272,7 +272,7 @@ func GeneratePlanetarySystem(star Star, zones OrbitalZones, systemAge float64) S
 func PlaceWorlds(system *StarPlanetarySystem, zones OrbitalZones) {
 	// Step 23a: Place additional gas giants
 	PlaceAdditionalGasGiants(system, zones)
-	
+
 	// Step 23b: Fill remaining orbits with terrestrial planets, asteroid belts, etc.
 	FillRemainingOrbits(system, zones)
 }
@@ -282,35 +282,35 @@ func PlaceAdditionalGasGiants(system *StarPlanetarySystem, zones OrbitalZones) {
 	if system.GasGiantArrangement == NoGasGiant {
 		return
 	}
-	
+
 	fmt.Println("  Placing additional gas giants...")
-	
+
 	for i := range system.Orbits {
 		orbit := &system.Orbits[i]
-		
+
 		// Skip already-filled orbits
 		if orbit.Contents != "Empty" {
 			continue
 		}
-		
+
 		// Determine target number based on arrangement and position
 		var targetNumber int
 		insideSnowLine := orbit.Radius < zones.SnowLine
-		
+
 		switch system.GasGiantArrangement {
 		case ConventionalGas:
 			if insideSnowLine {
 				continue // No gas giants inside snow line for conventional
 			}
 			targetNumber = 15
-			
+
 		case EccentricGas:
 			if insideSnowLine {
 				targetNumber = 8
 			} else {
 				targetNumber = 14
 			}
-			
+
 		case EpistellarGas:
 			if insideSnowLine {
 				targetNumber = 6
@@ -318,17 +318,17 @@ func PlaceAdditionalGasGiants(system *StarPlanetarySystem, zones OrbitalZones) {
 				targetNumber = 14
 			}
 		}
-		
+
 		roll := Roll3d()
 		if roll <= targetNumber {
 			orbit.Contents = "Gas Giant"
-			
+
 			// Determine gas giant size
 			sizeModifier := 0
 			if insideSnowLine || orbit.Radius <= zones.SnowLine*1.5 {
 				sizeModifier = 4
 			}
-			
+
 			sizeRoll := Roll3dWithModifier(sizeModifier, "inside or near snow line")
 			orbit.GasGiantSize = DetermineGasGiantSize(sizeRoll)
 		}
@@ -350,25 +350,25 @@ func DetermineGasGiantSize(roll int) GasGiantSize {
 // FillRemainingOrbits places terrestrial planets and asteroid belts
 func FillRemainingOrbits(system *StarPlanetarySystem, zones OrbitalZones) {
 	fmt.Println("  Filling remaining orbits...")
-	
+
 	for i := range system.Orbits {
 		orbit := &system.Orbits[i]
-		
+
 		// Skip already-filled orbits
 		if orbit.Contents != "Empty" {
 			continue
 		}
-		
+
 		// Calculate modifiers
 		modifier := 0
-		
+
 		// -6 if adjacent to forbidden zone
 		if zones.ForbiddenZoneInner > 0 {
 			if math.Abs(orbit.Radius-zones.ForbiddenZoneInner) < 0.5 {
 				modifier -= 6
 			}
 		}
-		
+
 		// -6 if next orbit outward has gas giant
 		// -3 if next orbit inward has gas giant
 		if i < len(system.Orbits)-1 && system.Orbits[i+1].Contents == "Gas Giant" {
@@ -377,14 +377,14 @@ func FillRemainingOrbits(system *StarPlanetarySystem, zones OrbitalZones) {
 		if i > 0 && system.Orbits[i-1].Contents == "Gas Giant" {
 			modifier -= 3
 		}
-		
+
 		// -3 if adjacent to inner or outer limit
 		if orbit.Radius < zones.InnerLimitRadius*1.2 || orbit.Radius > zones.OuterLimitRadius*0.8 {
 			modifier -= 3
 		}
-		
+
 		roll := Roll3dWithModifier(modifier, "orbit modifiers")
-		
+
 		switch {
 		case roll <= 3:
 			orbit.Contents = "Empty"

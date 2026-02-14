@@ -67,7 +67,7 @@ func LookupStellarMass(firstRoll, secondRoll int) float64 {
 // GeneratePrimaryMass generates the mass for the primary star
 func GeneratePrimaryMass(hasGardenWorld bool) float64 {
 	var firstRoll int
-	
+
 	if hasGardenWorld {
 		// Special handling for systems with Garden worlds
 		if manualMode {
@@ -90,7 +90,7 @@ func GeneratePrimaryMass(hasGardenWorld bool) float64 {
 	} else {
 		firstRoll = Roll3d()
 	}
-	
+
 	secondRoll := Roll3d()
 	mass := LookupStellarMass(firstRoll, secondRoll)
 	if manualMode {
@@ -102,12 +102,12 @@ func GeneratePrimaryMass(hasGardenWorld bool) float64 {
 // GenerateCompanionMass generates a companion star's mass based on primary
 func GenerateCompanionMass(primaryMass float64) float64 {
 	steps := Roll1dMinus1()
-	
+
 	if steps == 0 {
 		// Same mass as primary
 		return primaryMass
 	}
-	
+
 	// Find the primary's index in the table
 	table := GetStellarMassTable()
 	primaryIndex := -1
@@ -117,7 +117,7 @@ func GenerateCompanionMass(primaryMass float64) float64 {
 			break
 		}
 	}
-	
+
 	if primaryIndex == -1 {
 		// If exact match not found, find closest
 		for i, entry := range table {
@@ -127,18 +127,18 @@ func GenerateCompanionMass(primaryMass float64) float64 {
 			}
 		}
 	}
-	
+
 	// Roll dice to determine how many steps down
 	totalSteps := 0
 	for i := 0; i < steps; i++ {
 		totalSteps += Roll1d()
 	}
-	
+
 	// Count down in the table
 	newIndex := primaryIndex + totalSteps
 	if newIndex >= len(table) {
 		newIndex = len(table) - 1
 	}
-	
+
 	return table[newIndex].Mass
 }

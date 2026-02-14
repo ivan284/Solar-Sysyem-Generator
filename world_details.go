@@ -21,7 +21,7 @@ func DetermineWorldType(size WorldSize, blackbodyTemp int, starMass float64, sys
 			return TinyIce
 		}
 		return TinyRock
-		
+
 	case SizeSmall:
 		if blackbodyTemp <= 80 {
 			return SmallHadean
@@ -29,7 +29,7 @@ func DetermineWorldType(size WorldSize, blackbodyTemp int, starMass float64, sys
 			return SmallIce
 		}
 		return SmallRock
-		
+
 	case SizeStandard:
 		if blackbodyTemp <= 80 {
 			return StandardHadean
@@ -53,7 +53,7 @@ func DetermineWorldType(size WorldSize, blackbodyTemp int, starMass float64, sys
 			return StandardGreenhouse
 		}
 		return StandardChthonian
-		
+
 	case SizeLarge:
 		if blackbodyTemp <= 150 {
 			return LargeIce
@@ -76,7 +76,7 @@ func DetermineWorldType(size WorldSize, blackbodyTemp int, starMass float64, sys
 		}
 		return LargeChthonian
 	}
-	
+
 	return TinyRock // default fallback
 }
 
@@ -91,7 +91,7 @@ func IsGardenWorld(systemAge float64, isLarge bool) bool {
 	if ageBonus > maxBonus {
 		ageBonus = maxBonus
 	}
-	
+
 	roll := Roll3d() + ageBonus
 	return roll >= 18
 }
@@ -100,7 +100,7 @@ func IsGardenWorld(systemAge float64, isLarge bool) bool {
 func DetermineAtmosphere(worldType WorldType, size WorldSize) AtmosphereType {
 	// Simplified atmosphere assignment
 	typeStr := string(worldType)
-	
+
 	switch {
 	case typeStr == "Hadean" || typeStr == "Chthonian":
 		return AtmNone
@@ -128,14 +128,14 @@ func DetermineAtmosphere(worldType WorldType, size WorldSize) AtmosphereType {
 		}
 		return AtmDense
 	}
-	
+
 	return AtmNone
 }
 
 // DetermineHydrographics assigns water coverage based on world type
 func DetermineHydrographics(worldType WorldType) int {
 	typeStr := string(worldType)
-	
+
 	switch {
 	case typeStr == "Ocean":
 		return 100
@@ -156,12 +156,12 @@ func DetermineHydrographics(worldType WorldType) int {
 // CalculateMoons determines how many moons a world has
 func CalculateMoons(isGasGiant bool, size WorldSize, orbitalRadius float64) (int, int) {
 	// Returns (major moons, moonlets)
-	
+
 	if isGasGiant {
 		// Gas giants have extensive moon systems
 		return CalculateGasGiantMoons(orbitalRadius)
 	}
-	
+
 	// Terrestrial planets
 	return CalculateTerrestrialMoons(size, orbitalRadius)
 }
@@ -179,25 +179,25 @@ func CalculateGasGiantMoons(orbitalRadius float64) (int, int) {
 	} else if orbitalRadius < 1.5 {
 		modifier = -1
 	}
-	
+
 	majorMoons := Roll1dWithModifier(modifier, "gas giant proximity")
 	if majorMoons < 0 {
 		majorMoons = 0
 	}
-	
+
 	// Moonlets (simplified)
 	moonlets := Roll2d() + modifier
 	if moonlets < 0 {
 		moonlets = 0
 	}
-	
+
 	return majorMoons, moonlets
 }
 
 // CalculateTerrestrialMoons determines moons for terrestrial planets
 func CalculateTerrestrialMoons(size WorldSize, orbitalRadius float64) (int, int) {
 	modifier := 0
-	
+
 	// Proximity modifiers
 	if orbitalRadius < 0.5 {
 		return 0, 0 // Too close
@@ -206,7 +206,7 @@ func CalculateTerrestrialMoons(size WorldSize, orbitalRadius float64) (int, int)
 	} else if orbitalRadius < 1.5 {
 		modifier -= 1
 	}
-	
+
 	// Size modifiers
 	switch size {
 	case SizeTiny:
@@ -216,12 +216,12 @@ func CalculateTerrestrialMoons(size WorldSize, orbitalRadius float64) (int, int)
 	case SizeLarge:
 		modifier += 1
 	}
-	
+
 	majorMoons := Roll1dWithModifier(modifier-4, "terrestrial major moons")
 	if majorMoons < 0 {
 		majorMoons = 0
 	}
-	
+
 	moonlets := 0
 	if majorMoons == 0 {
 		moonlets = Roll1dWithModifier(modifier-2, "terrestrial moonlets")
@@ -229,7 +229,7 @@ func CalculateTerrestrialMoons(size WorldSize, orbitalRadius float64) (int, int)
 			moonlets = 0
 		}
 	}
-	
+
 	return majorMoons, moonlets
 }
 
@@ -238,16 +238,16 @@ func Roll1dWithModifier(modifier int, reason string) int {
 	if manualMode && modifier != 0 {
 		fmt.Printf("  (Modifier: %+d for %s)\n", modifier, reason)
 	}
-	
+
 	roll := Roll1d()
 	result := roll + modifier
-	
+
 	if manualMode && modifier != 0 {
 		fmt.Printf("  %d %+d = %d\n", roll, modifier, result)
 	} else if !manualMode && modifier != 0 {
 		fmt.Printf("  [Rolled 1d%+d: %d %+d = %d (%s)]\n", modifier, roll, modifier, result, reason)
 	}
-	
+
 	return result
 }
 
@@ -256,43 +256,43 @@ func GenerateWorldDetails(orbit *PlanetaryOrbit, starMass float64, starLuminosit
 	if orbit.Contents != "Terrestrial" && orbit.Contents != "Gas Giant" {
 		return // Skip empty orbits and asteroid belts
 	}
-	
+
 	fmt.Printf("  Generating details for %s at %.3f AU\n", orbit.Contents, orbit.Radius)
-	
+
 	details := &WorldDetails{}
-	
+
 	// Step 25: Calculate blackbody temperature
 	details.BlackbodyTemp = CalculateBlackbodyTemperature(starLuminosity, orbit.Radius)
-	
+
 	if orbit.Contents == "Terrestrial" {
 		// Determine world type
 		details.WorldType = DetermineWorldType(orbit.WorldSize, details.BlackbodyTemp, starMass, systemAge)
-		
+
 		// Step 26: Determine atmosphere
 		details.Atmosphere = DetermineAtmosphere(details.WorldType, orbit.WorldSize)
-		
+
 		// Step 27: Determine hydrographics
 		details.Hydrographics = DetermineHydrographics(details.WorldType)
-		
+
 		// Step 24: Calculate moons
 		details.NumMajorMoons, details.NumMoonlets = CalculateMoons(false, orbit.WorldSize, orbit.Radius)
-		
-		fmt.Printf("    → %s %s, %dK, %s atm, %d%% water\n", 
-			orbit.WorldSize, details.WorldType, details.BlackbodyTemp, 
+
+		fmt.Printf("    → %s %s, %dK, %s atm, %d%% water\n",
+			orbit.WorldSize, details.WorldType, details.BlackbodyTemp,
 			details.Atmosphere, details.Hydrographics)
 	} else {
 		// Gas giant
 		details.WorldType = "Gas Giant"
 		details.Atmosphere = AtmSuperdense
 		details.Hydrographics = 0
-		
+
 		// Step 24: Calculate moons
 		details.NumMajorMoons, details.NumMoonlets = CalculateMoons(true, SizeLarge, orbit.Radius)
-		
+
 		fmt.Printf("    → %s Gas Giant, %d major moons, %d moonlets\n",
 			orbit.GasGiantSize, details.NumMajorMoons, details.NumMoonlets)
 	}
-	
+
 	// Store in orbit
 	orbit.Details = details
 }

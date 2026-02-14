@@ -61,14 +61,14 @@ func GenerateStarSystemAge(hasGardenWorld bool) (float64, Population) {
 	} else {
 		roll = Roll3d()
 	}
-	
+
 	pop := DeterminePopulation(roll)
 	ageData := GetAgeData(pop)
-	
+
 	stepA := Roll1dMinus1()
 	stepB := Roll1dMinus1()
-	
+
 	age := ageData.BaseAge + (ageData.StepA * float64(stepA)) + (ageData.StepB * float64(stepB))
-	
+
 	return age, pop
 }

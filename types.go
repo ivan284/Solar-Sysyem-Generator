@@ -5,8 +5,8 @@ type StarSystem struct {
 	NumStars         int
 	Age              float64 // in billions of years
 	Stars            []Star
-	CompanionOrbits  []CompanionOrbit                // Orbits of companion stars
-	OrbitalZones     map[string]OrbitalZones         // Orbital zones for each star (keyed by star name)
+	CompanionOrbits  []CompanionOrbit               // Orbits of companion stars
+	OrbitalZones     map[string]OrbitalZones        // Orbital zones for each star (keyed by star name)
 	PlanetarySystems map[string]StarPlanetarySystem // Planetary systems for each star (keyed by star name)
 }
 
@@ -49,12 +49,12 @@ const (
 	TinyIce    WorldType = "Ice"
 	TinySulfur WorldType = "Sulfur"
 	TinyRock   WorldType = "Rock"
-	
+
 	// Small worlds
 	SmallHadean WorldType = "Hadean"
 	SmallIce    WorldType = "Ice"
 	SmallRock   WorldType = "Rock"
-	
+
 	// Standard worlds
 	StandardHadean     WorldType = "Hadean"
 	StandardIce        WorldType = "Ice"
@@ -63,7 +63,7 @@ const (
 	StandardOcean      WorldType = "Ocean"
 	StandardGreenhouse WorldType = "Greenhouse"
 	StandardChthonian  WorldType = "Chthonian"
-	
+
 	// Large worlds
 	LargeIce        WorldType = "Ice"
 	LargeAmmonia    WorldType = "Ammonia"
@@ -89,10 +89,10 @@ const (
 
 // WorldDetails contains detailed properties of a world
 type WorldDetails struct {
-	BlackbodyTemp   int            // in Kelvins
-	WorldType       WorldType
-	Atmosphere      AtmosphereType
-	Hydrographics   int // percentage 0-100
-	NumMajorMoons   int
-	NumMoonlets     int
+	BlackbodyTemp int // in Kelvins
+	WorldType     WorldType
+	Atmosphere    AtmosphereType
+	Hydrographics int // percentage 0-100
+	NumMajorMoons int
+	NumMoonlets   int
 }

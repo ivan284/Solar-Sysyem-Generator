@@ -78,7 +78,7 @@ func RollOrInput(dice string, min, max int) int {
 	if manualMode {
 		return GetIntInput(fmt.Sprintf("Enter result for %s roll", dice), min, max)
 	}
-	
+
 	var result int
 	switch dice {
 	case "1d":
@@ -92,11 +92,11 @@ func RollOrInput(dice string, min, max int) int {
 	default:
 		result = Roll3d()
 	}
-	
+
 	if manualMode {
 		fmt.Printf("Rolled %s: %d\n", dice, result)
 	}
-	
+
 	return result
 }
 
@@ -106,7 +106,7 @@ func ChooseMode() bool {
 	fmt.Println("\nGeneration Mode:")
 	fmt.Println("1. Random (automatic dice rolls)")
 	fmt.Println("2. Manual (enter your own roll results)")
-	
+
 	choice := GetIntInput("\nSelect mode", 1, 2)
 	return choice == 2
 }

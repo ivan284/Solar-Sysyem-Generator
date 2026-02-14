@@ -7,20 +7,20 @@ import (
 
 // CompanionOrbit represents the orbital parameters of a companion star
 type CompanionOrbit struct {
-	CompanionName     string
-	Separation        string  // "Very Close", "Close", "Moderate", "Wide", "Distant"
-	AverageRadius     float64 // in AU
-	Eccentricity      float64
-	MinSeparation     float64 // in AU
-	MaxSeparation     float64 // in AU
-	OrbitalPeriod     float64 // in years (optional calculation)
+	CompanionName string
+	Separation    string  // "Very Close", "Close", "Moderate", "Wide", "Distant"
+	AverageRadius float64 // in AU
+	Eccentricity  float64
+	MinSeparation float64 // in AU
+	MaxSeparation float64 // in AU
+	OrbitalPeriod float64 // in years (optional calculation)
 }
 
 // OrbitalZones contains the orbital limits for a star
 type OrbitalZones struct {
-	InnerLimitRadius float64 // in AU
-	OuterLimitRadius float64 // in AU
-	SnowLine         float64 // in AU
+	InnerLimitRadius   float64 // in AU
+	OuterLimitRadius   float64 // in AU
+	SnowLine           float64 // in AU
 	ForbiddenZoneInner float64 // in AU (0 if no companion)
 	ForbiddenZoneOuter float64 // in AU (0 if no companion)
 }
@@ -30,7 +30,7 @@ func GenerateCompanionOrbit(companionName string, hasGardenWorld bool, isSecondC
 	orbit := CompanionOrbit{
 		CompanionName: companionName,
 	}
-	
+
 	// Roll for separation
 	modifier := 0
 	reasons := []string{}
@@ -42,20 +42,20 @@ func GenerateCompanionOrbit(companionName string, hasGardenWorld bool, isSecondC
 		modifier += 6
 		reasons = append(reasons, "second companion")
 	}
-	
+
 	reason := ""
 	if len(reasons) > 0 {
 		reason = "for " + strings.Join(reasons, " and ")
 	}
-	
+
 	separationRoll := Roll3dWithModifier(modifier, reason)
 	separation, radiusMultiplier := DetermineSeparation(separationRoll)
 	orbit.Separation = separation
-	
+
 	// Calculate average orbital radius
 	radiusRoll := Roll2d()
 	orbit.AverageRadius = float64(radiusRoll) * radiusMultiplier
-	
+
 	// Calculate eccentricity
 	eccModifier := 0
 	eccReason := ""
@@ -70,14 +70,14 @@ func GenerateCompanionOrbit(companionName string, hasGardenWorld bool, isSecondC
 		eccModifier = -2
 		eccReason = "Moderate separation"
 	}
-	
+
 	eccentricityRoll := Roll3dWithModifier(eccModifier, eccReason)
 	orbit.Eccentricity = DetermineEccentricity(eccentricityRoll)
-	
+
 	// Calculate min and max separation
 	orbit.MinSeparation = (1 - orbit.Eccentricity) * orbit.AverageRadius
 	orbit.MaxSeparation = (1 + orbit.Eccentricity) * orbit.AverageRadius
-	
+
 	return orbit
 }
 
@@ -137,25 +137,25 @@ func CalculateOrbitalPeriod(radius float64, primaryMass float64, companionMass f
 // CalculateOrbitalZones computes the orbital limits for a star
 func CalculateOrbitalZones(star Star, closestCompanionOrbit *CompanionOrbit) OrbitalZones {
 	zones := OrbitalZones{}
-	
+
 	// Inner limit radius - use the larger of two formulas
 	innerLimit1 := 0.1 * star.Mass
 	innerLimit2 := 0.01 * math.Sqrt(star.Luminosity)
 	zones.InnerLimitRadius = math.Max(innerLimit1, innerLimit2)
-	
+
 	// Outer limit radius
 	zones.OuterLimitRadius = 40.0 * star.Mass
-	
+
 	// Snow line (use L-Min, which we need to add to Star struct)
 	// For now, using current luminosity as approximation
 	zones.SnowLine = 4.85 * math.Sqrt(star.Luminosity)
-	
+
 	// Forbidden zones (if there's a companion)
 	if closestCompanionOrbit != nil {
 		zones.ForbiddenZoneInner = closestCompanionOrbit.MinSeparation / 3.0
 		zones.ForbiddenZoneOuter = closestCompanionOrbit.MaxSeparation * 3.0
 	}
-	
+
 	return zones
 }
 
